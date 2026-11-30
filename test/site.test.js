@@ -85,6 +85,8 @@ test('each kind of field becomes the right control, with the same rules as the b
   assert.ok(new RegExp(fields.banner.pattern[0]).test('Ships {shipDate}') && !new RegExp(fields.banner.pattern[0]).test('Ships {shipdate}'));
   assert.equal(fields.banner.hint, 'Write {shipDate} for the date.');
   assert.equal(fields.intro.widget, 'text');
+  assert.deepEqual([fields.terms.widget, fields.terms.modes, fields.terms.editor_components], ['richtext', ['rich_text'], []]);
+  assert.ok(fields.terms.buttons.includes('link') && fields.terms.buttons.includes('heading-two') && !fields.terms.buttons.includes('code'));
   assert.equal(fields.more.pattern[0], LINK_PATTERN.source);
   assert.ok(new RegExp(fields.contact.pattern[0]).test('a@b.co'));
   assert.deepEqual([fields.photo.widget, fields.photo.accept, fields.photo.choose_url], ['image', '.jpg,.jpeg,.png,.webp', false]);

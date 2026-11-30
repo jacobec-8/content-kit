@@ -18,7 +18,7 @@ It has no opinion about the framework: content is plain JSON that any build can 
 1. Install it at a pinned version:
 
    ```sh
-   npm install github:jacobec-8/content-kit#v0.1.0
+   npm install github:jacobec-8/content-kit#v0.2.0
    ```
 
 2. Describe the site in `content.config.mjs` at its root:
@@ -80,6 +80,7 @@ It has no opinion about the framework: content is plain JSON that any build can 
 |---|---|---|
 | `text` | One line of text | String |
 | `lines` | Text over several lines; `*stars*` make italics | String |
+| `richText` | A long formatted text (headings, bold, italics, links, lists), e.g. a policy page | Markdown string |
 | `link` | A link: `/page`, `#section`, `https://…` or `mailto:…` | String |
 | `email` | An email address | String |
 | `image` | A picture chosen from or uploaded to the uploads folder (resized to WebP on upload) | Path |

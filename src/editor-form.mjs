@@ -15,11 +15,15 @@ const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 const MAX_PICTURE_PIXELS = 2400;
 const PICTURE_QUALITY = 85;
 
+const FORMAT_BUTTONS = Object.freeze(['bold', 'italic', 'link', 'heading-two', 'heading-three', 'bulleted-list', 'numbered-list']);
+
 const accept = (kind) => UPLOAD_TYPES[kind].map((ext) => `.${ext}`).join(',');
 
 const widgetFor = {
   text: (field) => ({ widget: 'string', ...(field.tokens ? { pattern: [tokenPattern(field.tokens).source, tokenFormMessage(field.tokens)] } : {}), maxlength: field.max }),
   lines: (field) => ({ widget: 'text', maxlength: field.max }),
+  // Formatting only: no pictures, code or raw source, so what is saved is plain Markdown.
+  richText: () => ({ widget: 'richtext', buttons: [...FORMAT_BUTTONS], editor_components: [], modes: ['rich_text'] }),
   link: (field) => ({ widget: 'string', pattern: [LINK_PATTERN.source, LINK_FORM_MESSAGE], maxlength: field.max }),
   email: (field) => ({ widget: 'string', pattern: [EMAIL_PATTERN.source, EMAIL_FORM_MESSAGE], maxlength: field.max }),
   // No "enter a web address" or stock photos: a picture or video must be a file in the uploads folder.

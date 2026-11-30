@@ -1,6 +1,6 @@
 // content-kit: owner-editable content for code-based websites. Content lives in JSON files in the
 // site's repository; the owner edits it at /admin; the build checks every value before using it.
-export { choice, email, group, image, lines, link, text, toggle, video } from './fields.mjs';
+export { choice, email, group, image, lines, link, richText, text, toggle, video } from './fields.mjs';
 export { esc, fill, rich } from './format.mjs';
 export { ContentError, loadContent, parseContent } from './load.mjs';
 export { validateContent } from './validate.mjs';

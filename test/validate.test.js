@@ -2,7 +2,7 @@
 // it. A bad edit must be reported with a message that names the field.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { choice, email, group, image, lines, link, text, toggle, video } from '../src/fields.mjs';
+import { choice, email, group, image, lines, link, richText, text, toggle, video } from '../src/fields.mjs';
 import { ContentError, parseContent } from '../src/load.mjs';
 import { validateContent } from '../src/validate.mjs';
 
@@ -65,6 +65,14 @@ test('uploaded files are only looked up on disk when a checker is supplied', () 
   assert.deepEqual(check({ photo: '/uploads/not-on-disk.png' }, fields), []);
   const missing = (path, kind) => `${kind} not found: ${path}`;
   assert.deepEqual(check({ photo: '/uploads/gone.png' }, fields, missing), ['photo: image not found: /uploads/gone.png']);
+});
+
+test('formatted text is a long piece of Markdown', () => {
+  const fields = [richText('body', 'Body')];
+  assert.deepEqual(check({ body: '## Heading\n\nA paragraph with **bold** and a [link](/about).\n\n- one\n- two' }, fields), []);
+  assert.deepEqual(check({ body: '   ' }, fields), ['body: is empty']);
+  assert.deepEqual(check({ body: 'x'.repeat(60001) }, fields), ['body: is longer than 60000 characters']);
+  assert.deepEqual(check({ body: ['not text'] }, fields), ['body: must be text']);
 });
 
 test('choices, tick boxes and optional fields', () => {

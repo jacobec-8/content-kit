@@ -54,13 +54,14 @@ export const tokenFormMessage = (tokens) => `Curly brackets are only for ${token
 
 const SHORT_TEXT_MAX = 200;
 const LONG_TEXT_MAX = 1200;
+const DOCUMENT_MAX = 60000;
 
 /**
  * @typedef {{ description?: string, max?: number, optional?: boolean, list?: { min: number, max: number },
  *   tokens?: ReadonlyArray<string>, itemLabel?: string, summary?: string }} FieldOptions
  *   `optional` lets the owner leave the field blank; `itemLabel` names one item of a list ("Question");
  *   `summary` is the field shown on a collapsed list item.
- * @typedef {{ name: string, kind: 'text' | 'lines' | 'link' | 'email' | 'image' | 'video' | 'choice' | 'toggle' | 'group',
+ * @typedef {{ name: string, kind: 'text' | 'lines' | 'richText' | 'link' | 'email' | 'image' | 'video' | 'choice' | 'toggle' | 'group',
  *   label: string, description?: string, max?: number, optional?: boolean, list?: { min: number, max: number },
  *   tokens?: ReadonlyArray<string>, itemLabel?: string, summary?: string,
  *   values?: ReadonlyArray<{ value: string, label: string }>, fields?: ReadonlyArray<Field> }} Field
@@ -72,6 +73,11 @@ const define = (kind, defaults = {}) => (name, label, options = {}) => Object.fr
 export const text = define('text', { max: SHORT_TEXT_MAX });
 /** Text that may run over several lines. */
 export const lines = define('lines', { max: LONG_TEXT_MAX });
+/**
+ * A long piece of formatted text (headings, bold, italics, links, lists), such as a policy page.
+ * Stored as Markdown: render it with a Markdown component that does not pass raw HTML through.
+ */
+export const richText = define('richText', { max: DOCUMENT_MAX });
 /** Where a button or picture leads. */
 export const link = define('link', { max: SHORT_TEXT_MAX });
 /** An email address. */

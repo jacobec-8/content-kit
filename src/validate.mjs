@@ -35,6 +35,7 @@ const uploadProblem = (kind) => (value, field, context) =>
 const CHECKS = Object.freeze({
   text: (value, field) => stringProblem(value, field) ?? singleLineProblem(value, field),
   lines: stringProblem,
+  richText: stringProblem,
   link: (value, field) => stringProblem(value, field) ?? (LINK_PATTERN.test(value) ? null : LINK_RULE),
   email: (value, field) => stringProblem(value, field) ?? (EMAIL_PATTERN.test(value) ? null : EMAIL_RULE),
   image: uploadProblem('image'),

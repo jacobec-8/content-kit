@@ -1,5 +1,5 @@
 // A small site used by the tests: one page with every kind of field, and one product.
-import { choice, defineSite, email, group, image, lines, link, text, toggle, video } from '../../src/index.mjs';
+import { choice, defineSite, email, group, image, lines, link, richText, text, toggle, video } from '../../src/index.mjs';
 
 export default defineSite({
   editor: { repo: 'owner/site', loginUrl: 'https://login.example.workers.dev/t/site' },
@@ -13,6 +13,7 @@ export default defineSite({
         text('title', 'Title'),
         text('banner', 'Banner', { tokens: ['shipDate'], description: 'Write {shipDate} for the date.' }),
         lines('intro', 'Introduction'),
+        richText('terms', 'Terms'),
         link('more', 'Read more link'),
         email('contact', 'Contact email'),
         image('photo', 'Photo'),

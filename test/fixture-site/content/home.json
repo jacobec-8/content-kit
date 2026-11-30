@@ -2,6 +2,7 @@
   "title": "Hello & welcome",
   "banner": "Ships {shipDate}",
   "intro": "First line.\nSecond *line*.",
+  "terms": "## Terms\n\nBe kind. See [about](/about).",
   "more": "/about",
   "contact": "hello@example.com",
   "photo": "/uploads/photo.webp",
