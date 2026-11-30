@@ -1,5 +1,12 @@
 # Changes
 
+## 0.5.0
+
+- `defineSite({ brand })`: the editor in the site's look. `logo` (sign-in page, the editor's corner,
+  the browser tab), `color` (buttons and highlights), `background` (a tint for the pages) and `bar`
+  (a strip across the top of every screen). Colours and the bar are written to `/admin/theme.css`.
+- A named site's editor is called "<name> website editor" instead of "Sveltia CMS".
+
 ## 0.4.0
 
 - Each site publishes the version it runs at `/admin/version.json` (`{ contentKit, editor }`).

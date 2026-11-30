@@ -18,7 +18,7 @@ It has no opinion about the framework: content is plain JSON that any build can 
 1. Install it at a pinned version:
 
    ```sh
-   npm install github:jacobec-8/content-kit#v0.4.0
+   npm install github:jacobec-8/content-kit#v0.5.0
    ```
 
 2. Describe the site in `content.config.mjs` at its root:
@@ -27,7 +27,13 @@ It has no opinion about the framework: content is plain JSON that any build can 
    import { defineSite, group, image, lines, link, text } from 'content-kit';
 
    export default defineSite({
-     name: 'Example Bakery',                                // shown in the editor's browser tab
+     name: 'Example Bakery',                                // the editor is called "Example Bakery website editor"
+     brand: {                                               // optional: the editor in the site's look
+       logo: '/logo.png',                                   // a picture on the site, outside the uploads folder
+       color: '#8a4b2a',                                    // buttons and highlights
+       background: '#f7efe6',                               // optional: a pale colour the pages are tinted with
+       bar: { title: 'Website editor', note: 'Built by Example Studio' }, // optional: a strip across the top
+     },
      editor: {
        repo: 'owner/site',                                  // where the editor saves
        loginUrl: 'https://<login-service>/t/<site>',        // this site's space in the login service
@@ -147,6 +153,10 @@ npx content-kit-browser wait-for-text / "A new headline"
 - **The editor's version is this package's version.** Updating the package in a site updates its
   editor; nothing is loaded from a CDN except the editor's icon font. Each site says which version it
   runs at `/admin/version.json`, so one check can tell whether every site is up to date.
+- **The editor's look is partly ours.** The name and logo are settings of Sveltia CMS. The colours and
+  the bar (`brand`) are a stylesheet laid over it, written to `/admin/theme.css`: look at a branded
+  editor in light and in dark whenever `EDITOR_VERSION` changes. A colour too pale for white writing
+  is darkened for buttons. "Powered by Sveltia CMS" stays on the sign-in page.
 - **Saving commits to the repository.** The site needs something that redeploys on every push, and the
   editor's Commit Author setting should be "The GitHub App, with the person as co-author": some hosts
   only deploy commits by the repository owner or by a GitHub App.

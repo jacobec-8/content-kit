@@ -6,6 +6,7 @@ export { ContentError, loadContent, parseContent } from './load.mjs';
 export { validateContent } from './validate.mjs';
 export { fileProblemIn, imageDimensions } from './files.mjs';
 export { CONFIG_FILE, checkSite, defineSite, loadSite } from './site.mjs';
+export { THEME_FILE, defineBrand, themeCss } from './brand.mjs';
 export { editorForm, editorFormData } from './editor-form.mjs';
 export { EDITOR_VERSION, VERSION_FILE, installEditor, kitVersion } from './install-editor.mjs';
 export { EDITOR_PATH, editorPolicy, isEditorPath } from './policy.mjs';

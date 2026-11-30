@@ -74,6 +74,9 @@ export function editorFormData(site) {
       stock_assets: { providers: [] },
     },
     output: { json: { indent_style: 'space', indent_size: 2 } },
+    // What the editor calls itself, and the logo it shows, instead of "Sveltia CMS" and its own.
+    ...(site.name ? { app_title: `${site.name} website editor` } : {}),
+    ...(site.brand?.logo ? { logo: { src: site.brand.logo } } : {}),
     // One sidebar section per group of content files that has any.
     collections: Object.entries(site.groups)
       .map(([group, label]) => ({

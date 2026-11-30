@@ -2,6 +2,7 @@
 // saves and signs in. Each site describes itself in content.config.mjs with defineSite().
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { defineBrand } from './brand.mjs';
 import { fileProblemIn } from './files.mjs';
 import { ContentError, loadContent } from './load.mjs';
 
@@ -12,13 +13,15 @@ const DEFAULT_GROUP = 'pages';
  * @typedef {{ name: string, label: string, path: string, group?: string, fields: ReadonlyArray<import('./fields.mjs').Field> }} ContentFile
  * @typedef {{
  *   name?: string,
+ *   brand?: Parameters<typeof defineBrand>[0],
  *   editor: { repo: string, branch?: string, loginUrl: string },
  *   media?: { input: string, output: string },
  *   publicDir?: string,
  *   groups?: Record<string, string>,
  *   files: ReadonlyArray<ContentFile>,
  * }} SiteConfig
- *   `name` is the site's name, shown in the editor's browser tab.
+ *   `name` is the site's name: the editor is called "<name> website editor". `brand` is the editor's
+ *   look: the site's logo and colours and an optional bar across the top (see brand.mjs).
  *   `editor.repo` is the GitHub repository ("owner/name") the editor saves to and `editor.loginUrl` this
  *   site's space in the login service. `media.input` is the uploads folder in the repository and
  *   `media.output` the address it is served at. `groups` are the editor's sidebar sections.
@@ -30,10 +33,12 @@ const DEFAULT_GROUP = 'pages';
  * @returns {Readonly<Required<SiteConfig>>}
  */
 export function defineSite(config) {
+  const media = config.media ?? { input: 'public/uploads', output: '/uploads' };
   const site = {
     name: config.name ?? '',
+    brand: defineBrand(config.brand, media.output),
     editor: { branch: 'main', ...config.editor },
-    media: config.media ?? { input: 'public/uploads', output: '/uploads' },
+    media,
     publicDir: config.publicDir ?? 'public',
     groups: config.groups ?? { [DEFAULT_GROUP]: 'Website content' },
     files: (config.files ?? []).map((file) => ({ group: DEFAULT_GROUP, ...file })),
