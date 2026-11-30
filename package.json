@@ -1,18 +1,31 @@
 {
   "name": "content-kit",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Owner-editable content for code-based websites: JSON content files, build-time checks, and a pinned Sveltia CMS editor at /admin.",
   "license": "MIT",
   "type": "module",
-  "repository": { "type": "git", "url": "git+https://github.com/jacobec-8/content-kit.git" },
-  "bin": { "content-kit": "bin/content-kit.mjs" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jacobec-8/content-kit.git"
+  },
+  "bin": {
+    "content-kit": "bin/content-kit.mjs",
+    "content-kit-browser": "bin/content-kit-browser.mjs"
+  },
   "exports": {
     ".": "./src/index.mjs",
     "./format": "./src/format.mjs",
     "./react": "./src/react.mjs",
     "./package.json": "./package.json"
   },
-  "files": ["bin", "src", "editor", "README.md", "LICENSE"],
+  "files": [
+    "bin",
+    "src",
+    "tools",
+    "editor",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "test": "node --test --experimental-test-coverage \"test/**/*.test.js\""
   },
@@ -20,14 +33,23 @@
     "image-size": "2.2.0"
   },
   "peerDependencies": {
+    "playwright": ">=1.50",
     "react": ">=18"
   },
   "peerDependenciesMeta": {
-    "react": { "optional": true }
+    "playwright": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
   },
   "devDependencies": {
+    "playwright": "1.64.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

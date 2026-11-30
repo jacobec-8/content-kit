@@ -28,7 +28,7 @@ const COMMANDS = {
   },
 };
 
-if (!COMMANDS[command]) {
+if (!Object.hasOwn(COMMANDS, command ?? '')) {
   process.stderr.write(`${USAGE}\n`);
   process.exit(2);
 }
