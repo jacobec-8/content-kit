@@ -1,23 +1,33 @@
-// Puts the editor into a site: the editor page, a fixed copy of Sveltia CMS and the site's form, all
+// Puts the editor into a site: the editor page, a fixed copy of Sveltia CMS, the site's form and a
+// note of the version, all
 // under <publicDir>/admin. The files are generated (add public/admin to .gitignore): the editor's
 // version is this package's, so updating the package updates every site's editor.
+import { readFileSync } from 'node:fs';
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { editorForm } from './editor-form.mjs';
+import { esc } from './format.mjs';
 
 export const EDITOR_VERSION = '5.0.6';
 const EDITOR_FILES = fileURLToPath(new URL(`../editor/sveltia-cms-${EDITOR_VERSION}`, import.meta.url));
 const VENDOR = `vendor/sveltia-cms-${EDITOR_VERSION}`;
+/** Served at /admin/version.json: which version of this package and of the editor the site runs. */
+export const VERSION_FILE = 'version.json';
 
-/** @param {string} title shown in the browser tab */
-export const editorPage = (title = 'Edit the website') => `<!doctype html>
+/** This package's version. Read when asked, not on import, so a server that only loads content never needs the file. */
+export const kitVersion = () => JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+
+const PAGE_TITLE = 'Edit the website';
+
+/** @param {string} [siteName] added to the title shown in the browser tab, e.g. "Edit the website · Acme" */
+export const editorPage = (siteName = '') => `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="robots" content="noindex" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>${title.replace(/[&<>"]/g, '')}</title>
+    <title>${esc(siteName ? `${PAGE_TITLE} · ${siteName}` : PAGE_TITLE)}</title>
     <!-- The form is generated from content.config.mjs by content-kit. -->
     <link href="/admin/config.yml" type="application/yaml" rel="cms-config-url" />
   </head>
@@ -38,7 +48,8 @@ export async function installEditor(site, root) {
   await rm(target, { recursive: true, force: true });
   await mkdir(join(target, 'vendor'), { recursive: true });
   await cp(EDITOR_FILES, join(target, VENDOR), { recursive: true });
-  await writeFile(join(target, 'index.html'), editorPage());
+  await writeFile(join(target, 'index.html'), editorPage(site.name));
   await writeFile(join(target, 'config.yml'), editorForm(site));
+  await writeFile(join(target, VERSION_FILE), `${JSON.stringify({ contentKit: kitVersion(), editor: EDITOR_VERSION })}\n`);
   return target;
 }

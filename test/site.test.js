@@ -7,9 +7,8 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ContentError, checkSite, defineSite, editorForm, editorFormData, editorPolicy, imageDimensions, installEditor, isEditorPath, loadSite, text } from '../src/index.mjs';
-import { LINK_PATTERN } from '../src/fields.mjs';
-import { EDITOR_VERSION } from '../src/install-editor.mjs';
+import { ContentError, EMAIL_PATTERN, LINK_PATTERN, checkSite, defineSite, editorForm, editorFormData, editorPolicy, imageDimensions, installEditor, isEditorPath, loadSite, text } from '../src/index.mjs';
+import { EDITOR_VERSION, VERSION_FILE, kitVersion } from '../src/install-editor.mjs';
 
 const FIXTURE = fileURLToPath(new URL('./fixture-site', import.meta.url));
 const CLI = fileURLToPath(new URL('../bin/content-kit.mjs', import.meta.url));
@@ -113,12 +112,32 @@ test('installing the editor writes its page, a fixed copy of the editor and the 
     assert.ok(existsSync(join(target, `vendor/sveltia-cms-${EDITOR_VERSION}/sveltia-cms.js`)));
     assert.ok(existsSync(join(target, `vendor/sveltia-cms-${EDITOR_VERSION}/LICENSE.txt`)));
     assert.equal(readFileSync(join(target, 'config.yml'), 'utf8'), editorForm(site));
+    // The site says which version it runs, so one check can tell whether every site is up to date.
+    const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+    assert.deepEqual(JSON.parse(readFileSync(join(target, VERSION_FILE), 'utf8')), { contentKit: pkg.version, editor: EDITOR_VERSION });
+    assert.equal(kitVersion(), pkg.version);
     writeFileSync(join(target, 'leftover.txt'), 'old');
     await installEditor(site, dir);
     assert.ok(!existsSync(join(target, 'leftover.txt')), 'a second install replaces the folder');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('the rules for links and email addresses are available to a site’s own tests', () => {
+  assert.ok(LINK_PATTERN.test('/about') && !LINK_PATTERN.test('javascript:alert(1)'));
+  assert.ok(EMAIL_PATTERN.test('a@b.co') && !EMAIL_PATTERN.test('nope'));
+});
+
+test('the editor page is titled with the site name, and the name is shown as text', async () => {
+  const { editorPage } = await import('../src/install-editor.mjs');
+  assert.match(editorPage(), /<title>Edit the website<\/title>/);
+  assert.match(editorPage('Grace & Tallow'), /<title>Edit the website · Grace &amp; Tallow<\/title>/);
+  assert.match(editorPage('</title><script>x'), /<title>Edit the website · &lt;\/title&gt;&lt;script&gt;x<\/title>/);
+  const named = defineSite({ name: 'Grace & Tallow', editor: { repo: 'owner/site', loginUrl: 'https://login.example/t/site' }, files: [] });
+  assert.equal(named.name, 'Grace & Tallow');
+  assert.equal(site.name, '', 'a site without a name has an empty one');
+  assert.throws(() => defineSite({ name: 5, editor: { repo: 'owner/site', loginUrl: 'https://login.example/t/site' }, files: [] }), /name must be text/);
 });
 
 test('the editor page may reach GitHub and the login service, and loads no outside code', () => {

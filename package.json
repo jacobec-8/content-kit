@@ -1,6 +1,6 @@
 {
   "name": "content-kit",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Owner-editable content for code-based websites: JSON content files, build-time checks, and a pinned Sveltia CMS editor at /admin.",
   "license": "MIT",
   "type": "module",

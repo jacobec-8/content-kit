@@ -18,7 +18,7 @@ It has no opinion about the framework: content is plain JSON that any build can 
 1. Install it at a pinned version:
 
    ```sh
-   npm install github:jacobec-8/content-kit#v0.3.0
+   npm install github:jacobec-8/content-kit#v0.4.0
    ```
 
 2. Describe the site in `content.config.mjs` at its root:
@@ -27,6 +27,7 @@ It has no opinion about the framework: content is plain JSON that any build can 
    import { defineSite, group, image, lines, link, text } from 'content-kit';
 
    export default defineSite({
+     name: 'Example Bakery',                                // shown in the editor's browser tab
      editor: {
        repo: 'owner/site',                                  // where the editor saves
        loginUrl: 'https://<login-service>/t/<site>',        // this site's space in the login service
@@ -144,7 +145,8 @@ npx content-kit-browser wait-for-text / "A new headline"
 - **Typed text is never treated as HTML.** `rich()`, `esc()` and `<Rich>` escape first; a line break and
   `*italics*` are the only formatting.
 - **The editor's version is this package's version.** Updating the package in a site updates its
-  editor; nothing is loaded from a CDN except the editor's icon font.
+  editor; nothing is loaded from a CDN except the editor's icon font. Each site says which version it
+  runs at `/admin/version.json`, so one check can tell whether every site is up to date.
 - **Saving commits to the repository.** The site needs something that redeploys on every push, and the
   editor's Commit Author setting should be "The GitHub App, with the person as co-author": some hosts
   only deploy commits by the repository owner or by a GitHub App.

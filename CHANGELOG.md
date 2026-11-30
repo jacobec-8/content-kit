@@ -1,5 +1,10 @@
 # Changes
 
+## 0.4.0
+
+- Each site publishes the version it runs at `/admin/version.json` (`{ contentKit, editor }`).
+- `defineSite({ name })`: the site's name, shown in the editor's browser tab.
+
 ## 0.3.0
 
 - `content-kit-browser`: browser tools for setting a site's editor up and checking it end to end

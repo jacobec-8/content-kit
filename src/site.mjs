@@ -11,12 +11,14 @@ const DEFAULT_GROUP = 'pages';
 /**
  * @typedef {{ name: string, label: string, path: string, group?: string, fields: ReadonlyArray<import('./fields.mjs').Field> }} ContentFile
  * @typedef {{
+ *   name?: string,
  *   editor: { repo: string, branch?: string, loginUrl: string },
  *   media?: { input: string, output: string },
  *   publicDir?: string,
  *   groups?: Record<string, string>,
  *   files: ReadonlyArray<ContentFile>,
  * }} SiteConfig
+ *   `name` is the site's name, shown in the editor's browser tab.
  *   `editor.repo` is the GitHub repository ("owner/name") the editor saves to and `editor.loginUrl` this
  *   site's space in the login service. `media.input` is the uploads folder in the repository and
  *   `media.output` the address it is served at. `groups` are the editor's sidebar sections.
@@ -29,12 +31,14 @@ const DEFAULT_GROUP = 'pages';
  */
 export function defineSite(config) {
   const site = {
+    name: config.name ?? '',
     editor: { branch: 'main', ...config.editor },
     media: config.media ?? { input: 'public/uploads', output: '/uploads' },
     publicDir: config.publicDir ?? 'public',
     groups: config.groups ?? { [DEFAULT_GROUP]: 'Website content' },
     files: (config.files ?? []).map((file) => ({ group: DEFAULT_GROUP, ...file })),
   };
+  if (typeof site.name !== 'string') throw new Error('content config: name must be text');
   if (!/^[\w.-]+\/[\w.-]+$/.test(site.editor.repo ?? '')) throw new Error('content config: editor.repo must be "owner/name"');
   if (!/^https:\/\//.test(site.editor.loginUrl ?? '')) throw new Error('content config: editor.loginUrl must be an https address');
   if (join(site.publicDir, site.media.output) !== join(site.media.input)) {
