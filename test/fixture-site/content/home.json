@@ -1,0 +1,13 @@
+{
+  "title": "Hello & welcome",
+  "banner": "Ships {shipDate}",
+  "intro": "First line.\nSecond *line*.",
+  "more": "/about",
+  "contact": "hello@example.com",
+  "photo": "/uploads/photo.webp",
+  "clip": "/uploads/clip.mp4",
+  "mood": "calm",
+  "featured": true,
+  "tags": ["one", "two"],
+  "faq": [{ "question": "Why?", "answer": "Because." }]
+}

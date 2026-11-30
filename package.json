@@ -1,0 +1,33 @@
+{
+  "name": "content-kit",
+  "version": "0.1.0",
+  "description": "Owner-editable content for code-based websites: JSON content files, build-time checks, and a pinned Sveltia CMS editor at /admin.",
+  "license": "MIT",
+  "type": "module",
+  "repository": { "type": "git", "url": "git+https://github.com/jacobec-8/content-kit.git" },
+  "bin": { "content-kit": "bin/content-kit.mjs" },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./format": "./src/format.mjs",
+    "./react": "./src/react.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": ["bin", "src", "editor", "README.md", "LICENSE"],
+  "scripts": {
+    "test": "node --test --experimental-test-coverage \"test/**/*.test.js\""
+  },
+  "dependencies": {
+    "image-size": "2.2.0"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": { "optional": true }
+  },
+  "devDependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "engines": { "node": ">=20" }
+}

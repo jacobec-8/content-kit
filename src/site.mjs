@@ -1,0 +1,89 @@
+// A site's content setup: which files the owner can edit, where uploads live, and where the editor
+// saves and signs in. Each site describes itself in content.config.mjs with defineSite().
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { fileProblemIn } from './files.mjs';
+import { ContentError, loadContent } from './load.mjs';
+
+export const CONFIG_FILE = 'content.config.mjs';
+const DEFAULT_GROUP = 'pages';
+
+/**
+ * @typedef {{ name: string, label: string, path: string, group?: string, fields: ReadonlyArray<import('./fields.mjs').Field> }} ContentFile
+ * @typedef {{
+ *   editor: { repo: string, branch?: string, loginUrl: string },
+ *   media?: { input: string, output: string },
+ *   publicDir?: string,
+ *   groups?: Record<string, string>,
+ *   files: ReadonlyArray<ContentFile>,
+ * }} SiteConfig
+ *   `editor.repo` is the GitHub repository ("owner/name") the editor saves to and `editor.loginUrl` this
+ *   site's space in the login service. `media.input` is the uploads folder in the repository and
+ *   `media.output` the address it is served at. `groups` are the editor's sidebar sections.
+ */
+
+/**
+ * Fills in the defaults and checks the setup for mistakes a developer could make.
+ * @param {SiteConfig} config
+ * @returns {Readonly<Required<SiteConfig>>}
+ */
+export function defineSite(config) {
+  const site = {
+    editor: { branch: 'main', ...config.editor },
+    media: config.media ?? { input: 'public/uploads', output: '/uploads' },
+    publicDir: config.publicDir ?? 'public',
+    groups: config.groups ?? { [DEFAULT_GROUP]: 'Website content' },
+    files: (config.files ?? []).map((file) => ({ group: DEFAULT_GROUP, ...file })),
+  };
+  if (!/^[\w.-]+\/[\w.-]+$/.test(site.editor.repo ?? '')) throw new Error('content config: editor.repo must be "owner/name"');
+  if (!/^https:\/\//.test(site.editor.loginUrl ?? '')) throw new Error('content config: editor.loginUrl must be an https address');
+  if (join(site.publicDir, site.media.output) !== join(site.media.input)) {
+    throw new Error(`content config: media.input (${site.media.input}) must be media.output (${site.media.output}) inside publicDir (${site.publicDir})`);
+  }
+  const names = site.files.map((file) => file.name);
+  const repeated = names.find((name, i) => names.indexOf(name) !== i);
+  if (repeated) throw new Error(`content config: two content files are named "${repeated}"`);
+  const unknown = site.files.find((file) => !(file.group in site.groups));
+  if (unknown) throw new Error(`content config: "${unknown.name}" is in group "${unknown.group}", which is not listed in groups`);
+  return Object.freeze(site);
+}
+
+/**
+ * Loads a site's content.config.mjs.
+ * @param {string} root the site's folder
+ * @returns {Promise<ReturnType<typeof defineSite>>}
+ */
+export async function loadSite(root) {
+  const file = join(resolve(root), CONFIG_FILE);
+  let loaded;
+  try {
+    loaded = await import(pathToFileURL(file).href);
+  } catch (error) {
+    throw new Error(`Could not load ${CONFIG_FILE} from ${resolve(root)}: ${error.message}`);
+  }
+  if (!loaded.default) throw new Error(`${CONFIG_FILE} must have a default export: export default defineSite({ ... })`);
+  return loaded.default;
+}
+
+/**
+ * Checks every content file of a site, including that each uploaded picture and video exists.
+ * @param {ReturnType<typeof defineSite>} site
+ * @param {string} root the site's folder
+ * @returns {Record<string, Readonly<Record<string, any>>>} the checked content, by file name
+ * @throws {ContentError} listing the problems in every file, so they can all be fixed in one go
+ */
+export function checkSite(site, root) {
+  const context = { media: site.media, fileProblem: fileProblemIn(join(root, site.publicDir)) };
+  const problems = [];
+  const content = {};
+  for (const file of site.files) {
+    try {
+      content[file.name] = loadContent(root, file, context);
+    } catch (error) {
+      if (!(error instanceof ContentError)) throw error;
+      problems.push(error.message);
+    }
+  }
+  if (problems.length) throw new ContentError(problems.join('\n\n'));
+  return content;
+}

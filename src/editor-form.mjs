@@ -1,0 +1,86 @@
+// Builds the editing form for Sveltia CMS (https://sveltiacms.app), the editor the site owner uses,
+// from the same field definitions the build validates with.
+import { EMAIL_FORM_MESSAGE, EMAIL_PATTERN, LINK_FORM_MESSAGE, LINK_PATTERN, UPLOAD_TYPES, tokenFormMessage, tokenPattern } from './fields.mjs';
+import { toYaml } from './yaml.mjs';
+
+const HEADER = [
+  '# Editing form for Sveltia CMS (https://sveltiacms.app): what the site owner can change, and where.',
+  '# Generated from content.config.mjs by content-kit. Do not edit by hand.',
+  '',
+].join('\n');
+
+/** Files straight off a phone are accepted up to this size; pictures are then resized before saving. */
+const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
+/** Uploaded photos are converted to WebP no larger than this on either side. */
+const MAX_PICTURE_PIXELS = 2400;
+const PICTURE_QUALITY = 85;
+
+const accept = (kind) => UPLOAD_TYPES[kind].map((ext) => `.${ext}`).join(',');
+
+const widgetFor = {
+  text: (field) => ({ widget: 'string', ...(field.tokens ? { pattern: [tokenPattern(field.tokens).source, tokenFormMessage(field.tokens)] } : {}), maxlength: field.max }),
+  lines: (field) => ({ widget: 'text', maxlength: field.max }),
+  link: (field) => ({ widget: 'string', pattern: [LINK_PATTERN.source, LINK_FORM_MESSAGE], maxlength: field.max }),
+  email: (field) => ({ widget: 'string', pattern: [EMAIL_PATTERN.source, EMAIL_FORM_MESSAGE], maxlength: field.max }),
+  // No "enter a web address" or stock photos: a picture or video must be a file in the uploads folder.
+  image: () => ({ widget: 'image', accept: accept('image'), choose_url: false }),
+  video: () => ({ widget: 'file', accept: accept('video'), choose_url: false }),
+  choice: (field) => ({ widget: 'select', options: field.values.map(({ value, label }) => ({ value, label })) }),
+  toggle: () => ({ widget: 'boolean', default: false }),
+  group: (field) => ({ widget: 'object', fields: field.fields.map(formField) }),
+};
+
+/** A tick box is never "missing", and an optional field may be left blank; everything else is required. */
+const isRequired = (field) => field.kind !== 'toggle' && field.optional !== true;
+
+function listOf(field) {
+  const list = { widget: 'list', min: field.list.min, max: field.list.max, ...(field.itemLabel ? { label_singular: field.itemLabel } : {}) };
+  if (field.kind === 'group') return { ...list, ...(field.summary ? { summary: `{{${field.summary}}}` } : {}), fields: field.fields.map(formField) };
+  return { ...list, field: { name: 'item', label: field.itemLabel ?? field.label, ...widgetFor[field.kind](field) } };
+}
+
+/** @param {import('./fields.mjs').Field} field */
+function formField(field) {
+  return {
+    name: field.name,
+    label: field.label,
+    ...(field.description ? { hint: field.description } : {}),
+    ...(isRequired(field) ? {} : { required: false }),
+    ...(field.list ? listOf(field) : widgetFor[field.kind](field)),
+  };
+}
+
+/**
+ * @param {ReturnType<typeof import('./site.mjs').defineSite>} site
+ * @returns the form as plain data (see https://sveltiacms.app/en/docs)
+ */
+export function editorFormData(site) {
+  return {
+    backend: { name: 'github', repo: site.editor.repo, branch: site.editor.branch, auth_type: 'additions', base_url: site.editor.loginUrl },
+    media_folder: `/${site.media.input}`,
+    public_folder: site.media.output,
+    media_libraries: {
+      default: {
+        config: {
+          slugify_filename: true,
+          max_file_size: MAX_UPLOAD_BYTES,
+          transformations: { raster_image: { format: 'webp', quality: PICTURE_QUALITY, width: MAX_PICTURE_PIXELS, height: MAX_PICTURE_PIXELS } },
+        },
+      },
+      stock_assets: { providers: [] },
+    },
+    output: { json: { indent_style: 'space', indent_size: 2 } },
+    // One sidebar section per group of content files that has any.
+    collections: Object.entries(site.groups)
+      .map(([group, label]) => ({
+        name: group,
+        label,
+        editor: { preview: false },
+        files: site.files.filter((file) => file.group === group).map(({ name, label: screen, path, fields }) => ({ name, label: screen, file: path, fields: fields.map(formField) })),
+      }))
+      .filter((collection) => collection.files.length > 0),
+  };
+}
+
+/** @param {Parameters<typeof editorFormData>[0]} site @returns {string} the full text of config.yml */
+export const editorForm = (site) => `${HEADER}${toYaml(editorFormData(site))}`;
