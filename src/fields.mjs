@@ -46,6 +46,15 @@ export const tokenPattern = (tokens) => new RegExp(`^(?:[^{}]|\\{(?:${tokens.joi
 /** @param {ReadonlyArray<string>} tokens */
 export const tokenRule = (tokens) => `may only use curly brackets for ${tokens.map((t) => `{${t}}`).join(' or ')}`;
 
+/** A calendar day, written year-month-day, so days sort in order as plain text. */
+export const DATE_RULE = 'must be a date, like 2026-01-31';
+/** @param {string} value @returns {boolean} whether it is a real day written as YYYY-MM-DD */
+export function isDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const day = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(day.getTime()) && day.toISOString().startsWith(value);
+}
+
 /** What the editing form says when a link, email or placeholder is typed wrongly. */
 export const LINK_FORM_MESSAGE = 'Start with / or # for a page on this site, or https:// for another website.';
 export const EMAIL_FORM_MESSAGE = 'Type an email address, like name@example.com.';
@@ -61,7 +70,7 @@ const DOCUMENT_MAX = 60000;
  *   tokens?: ReadonlyArray<string>, itemLabel?: string, summary?: string }} FieldOptions
  *   `optional` lets the owner leave the field blank; `itemLabel` names one item of a list ("Question");
  *   `summary` is the field shown on a collapsed list item.
- * @typedef {{ name: string, kind: 'text' | 'lines' | 'richText' | 'link' | 'email' | 'image' | 'video' | 'choice' | 'toggle' | 'group',
+ * @typedef {{ name: string, kind: 'text' | 'lines' | 'richText' | 'link' | 'email' | 'date' | 'image' | 'video' | 'choice' | 'toggle' | 'group',
  *   label: string, description?: string, max?: number, optional?: boolean, list?: { min: number, max: number },
  *   tokens?: ReadonlyArray<string>, itemLabel?: string, summary?: string,
  *   values?: ReadonlyArray<{ value: string, label: string }>, fields?: ReadonlyArray<Field> }} Field
@@ -82,6 +91,8 @@ export const richText = define('richText', { max: DOCUMENT_MAX });
 export const link = define('link', { max: SHORT_TEXT_MAX });
 /** An email address. */
 export const email = define('email', { max: SHORT_TEXT_MAX });
+/** A calendar day, chosen from a day picker and stored as "2026-01-31". */
+export const date = define('date');
 /** A picture chosen from, or uploaded to, the uploads folder. */
 export const image = define('image', { max: SHORT_TEXT_MAX });
 /** A short video chosen from, or uploaded to, the uploads folder. */

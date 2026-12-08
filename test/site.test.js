@@ -44,7 +44,7 @@ test('defineSite rejects a setup that could not work', () => {
 
 test('checkSite returns every content file, checked, including that uploads exist', () => {
   const content = checkSite(site, FIXTURE);
-  assert.deepEqual(Object.keys(content), ['home', 'product-one']);
+  assert.deepEqual(Object.keys(content), ['home', 'product-one', 'posts']);
   assert.equal(content.home.title, 'Hello & welcome');
   assert.ok(Object.isFrozen(content.home));
   assert.deepEqual(imageDimensions(join(FIXTURE, 'public'), content.home.photo), { width: 640, height: 427 });
@@ -71,7 +71,7 @@ test('checkSite reports the problems in every file at once, naming files and fie
 test('the editing form has one screen per content file, under its sidebar section, saving to the site’s repository', () => {
   const form = editorFormData(site);
   assert.deepEqual(form.backend, { name: 'github', repo: 'owner/site', branch: 'main', auth_type: 'additions', base_url: 'https://login.example.workers.dev/t/site' });
-  assert.deepEqual(form.collections.map((c) => [c.label, c.files.map((f) => f.file)]), [['Website content', ['content/home.json']], ['Products', ['content/products/one.json']]]);
+  assert.deepEqual(form.collections.filter((c) => c.files).map((c) => [c.label, c.files.map((f) => f.file)]), [['Website content', ['content/home.json']], ['Products', ['content/products/one.json']]]);
   assert.equal(form.media_folder, '/public/uploads');
   assert.equal(form.public_folder, '/uploads');
   assert.deepEqual(form.media_libraries.stock_assets, { providers: [] });
@@ -153,7 +153,7 @@ test('the editor page may reach GitHub and the login service, and loads no outsi
 test('the command-line tool checks a site and installs its editor', () => {
   const dir = copyOfSite();
   try {
-    assert.match(execFileSync('node', [CLI, 'check', dir], { encoding: 'utf8' }), /Content OK: 2 files checked/);
+    assert.match(execFileSync('node', [CLI, 'check', dir], { encoding: 'utf8' }), /Content OK: 2 files and 2 entries checked/);
     assert.match(execFileSync('node', [CLI, 'prepare', dir], { encoding: 'utf8' }), /Content OK[\s\S]*Editor written to/);
     assert.ok(existsSync(join(dir, 'public/admin/config.yml')));
     assert.match(execFileSync('node', [CLI, 'policy', dir], { encoding: 'utf8' }), /^default-src 'self';/);

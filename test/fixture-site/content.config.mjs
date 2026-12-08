@@ -1,5 +1,5 @@
-// A small site used by the tests: one page with every kind of field, and one product.
-import { choice, defineSite, email, group, image, lines, link, richText, text, toggle, video } from '../../src/index.mjs';
+// A small site used by the tests: one page with every kind of field, one product, and a folder of posts.
+import { choice, date, defineSite, email, group, image, lines, link, richText, text, toggle, video } from '../../src/index.mjs';
 
 export default defineSite({
   editor: { repo: 'owner/site', loginUrl: 'https://login.example.workers.dev/t/site' },
@@ -25,5 +25,22 @@ export default defineSite({
       ],
     },
     { name: 'product-one', label: 'Product one', path: 'content/products/one.json', group: 'products', fields: [text('name', 'Name'), image('image', 'Picture')] },
+  ],
+  folders: [
+    {
+      name: 'posts',
+      label: 'Blog posts',
+      itemLabel: 'Post',
+      path: 'content/posts',
+      sort: { field: 'date', newestFirst: true },
+      fields: [
+        text('title', 'Title'),
+        date('date', 'Date'),
+        lines('summary', 'Summary'),
+        richText('body', 'Post'),
+        image('picture', 'Picture', { optional: true }),
+        toggle('published', 'Show on the site'),
+      ],
+    },
   ],
 });

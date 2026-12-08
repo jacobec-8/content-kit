@@ -18,7 +18,7 @@ It has no opinion about the framework: content is plain JSON that any build can 
 1. Install it at a pinned version:
 
    ```sh
-   npm install github:jacobec-8/content-kit#v0.5.0
+   npm install github:jacobec-8/content-kit#v0.6.0
    ```
 
 2. Describe the site in `content.config.mjs` at its root:
@@ -90,6 +90,7 @@ It has no opinion about the framework: content is plain JSON that any build can 
 | `richText` | A long formatted text (headings, bold, italics, links, lists), e.g. a policy page | Markdown string |
 | `link` | A link: `/page`, `#section`, `https://…` or `mailto:…` | String |
 | `email` | An email address | String |
+| `date` | A day, from a day picker that starts at today | `"2026-01-31"` |
 | `image` | A picture chosen from or uploaded to the uploads folder (resized to WebP on upload) | Path |
 | `video` | A short video in the uploads folder | Path |
 | `choice` | One of a fixed set of values | String |
@@ -99,6 +100,56 @@ It has no opinion about the framework: content is plain JSON that any build can 
 Every builder takes `(name, label, options)`. Options: `description` (help under the field),
 `optional`, `max` (length), `list: { min, max }` (a repeatable field), `itemLabel`, `summary`, and
 `tokens` (the `{placeholders}` a text may contain).
+
+## Folders: content the owner can add to
+
+`files` are fixed screens. A folder is a list the owner adds entries to, such as blog posts: each
+entry is one JSON file in the folder, named after its title when the owner creates it.
+
+```js
+import { date, defineSite, image, lines, richText, text, toggle } from 'content-kit';
+
+export default defineSite({
+  // ...
+  folders: [
+    {
+      name: 'posts',                                  // checkSite(...).posts is the list of entries
+      label: 'Blog posts',                            // the editor's section
+      itemLabel: 'Post',                              // one entry
+      path: 'content/posts',                          // the folder in the repository
+      sort: { field: 'date', newestFirst: true },     // how the editor's list opens
+      summary: ['title', 'date'],                     // what each row of that list shows
+      filters: [{ label: 'Hidden posts', field: 'published', is: false }],
+      fields: [
+        text('title', 'Title'),
+        date('date', 'Date'),
+        richText('body', 'Post'),
+        image('picture', 'Picture', { optional: true }),
+        toggle('published', 'Show on the site'),
+      ],
+    },
+  ],
+});
+```
+
+- `title` names the text field a new entry's file is named after (default `title`). "Hello, World!"
+  becomes `hello-world.json`; a second entry with the same title becomes `hello-world-1.json`.
+  Renaming an entry later does not rename its file, so its address on the site can stay the same.
+- `add: false` and `remove: false` stop the owner creating or deleting entries.
+- Every entry has `slug`, the name of its file without `.json`: lower-case letters, numbers and
+  hyphens, so it is safe to use as a web address. A field may not be called `slug`.
+- A folder with no entries need not exist: its list is empty.
+- The site decides what to do with an entry, for example leaving out posts whose `published` is
+  unticked. Nothing is hidden by the kit.
+
+- A folder needs a path of its own: not inside another folder, not holding a content file, and not
+  inside the public folder, where every file (hidden entries too) would be published as it is.
+- An entry holds only the folder's fields and `slug`; anything else in its file is left out.
+
+Outside React, `markdown(text)` from `content-kit/markdown` turns a `richText` field into safe HTML.
+Headings, bold, italics, links, lists, quotes, rules and struck-through text get through; anything
+else typed, including HTML, tables and code, is shown as text, and a link only if a `link` field
+would accept it.
 
 ## Commands
 

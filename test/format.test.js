@@ -38,7 +38,18 @@ test('fill() replaces known {tokens} and leaves everything else as typed', () =>
   assert.equal(fill('Ships {shipDate} · {other}', { shipDate: 'May 1' }), 'Ships May 1 · {other}');
 });
 
+test('toYaml writes a list that mixes plain values and maps one item per line', () => {
+  assert.equal(toYaml({ sort: [{ field: 'date', order: 'desc' }, 'title', 3] }), ['sort:', '  - field: "date"', '    order: "desc"', '  - "title"', '  - 3', ''].join('\n'));
+});
+
 test('toYaml writes nested maps and lists with every string quoted', () => {
   const yaml = toYaml({ media: { input: 'public/x', list: ['jpg', 'png'], none: [] }, content: [{ name: 'a: b', on: true, list: { min: 1 }, pattern: { regex: '^\\S*$' } }] });
   assert.equal(yaml, ['media:', '  input: "public/x"', '  list: ["jpg", "png"]', '  none: []', 'content:', '  - name: "a: b"', '    on: true', '    list:', '      min: 1', '    pattern:', '      regex: "^\\\\S*$"', ''].join('\n'));
+});
+
+test('toYaml refuses a list item it cannot write, instead of writing it wrongly', () => {
+  assert.throws(() => toYaml({ a: [{}, 'x'] }), /toYaml: a list item must be a plain value or a map with at least one key/);
+  assert.throws(() => toYaml({ a: [['p', 'q']] }), /toYaml: a list item must be/);
+  assert.throws(() => toYaml({ a: Number.NaN }), /toYaml: cannot write NaN/);
+  assert.throws(() => toYaml({ a: undefined }), /toYaml: cannot write undefined/);
 });

@@ -1,6 +1,6 @@
 // Checks owner-edited content against its field definitions. Content files are written by a person
 // in a form, so nothing in them is trusted: every value is checked before the site uses it.
-import { EMAIL_PATTERN, EMAIL_RULE, LINK_PATTERN, LINK_RULE, isUpload, tokenPattern, tokenRule, uploadRule } from './fields.mjs';
+import { DATE_RULE, EMAIL_PATTERN, EMAIL_RULE, LINK_PATTERN, LINK_RULE, isDate, isUpload, tokenPattern, tokenRule, uploadRule } from './fields.mjs';
 
 /** @typedef {import('./fields.mjs').Field} Field */
 /**
@@ -38,6 +38,7 @@ const CHECKS = Object.freeze({
   richText: stringProblem,
   link: (value, field) => stringProblem(value, field) ?? (LINK_PATTERN.test(value) ? null : LINK_RULE),
   email: (value, field) => stringProblem(value, field) ?? (EMAIL_PATTERN.test(value) ? null : EMAIL_RULE),
+  date: (value) => (typeof value !== 'string' ? 'must be text' : isDate(value) ? null : DATE_RULE),
   image: uploadProblem('image'),
   video: uploadProblem('video'),
   choice: (value, field) => (field.values.some((option) => option.value === value) ? null : `must be one of ${field.values.map((o) => o.value).join(', ')}`),
@@ -70,7 +71,9 @@ function validateList(value, field, path, context) {
 function validateFields(value, fields, prefix, context) {
   return fields.flatMap((field) => {
     const path = prefix ? `${prefix}.${field.name}` : field.name;
-    return field.list ? validateList(value[field.name], field, path, context) : validateOne(value[field.name], field, path, context);
+    // Only the content's own values: a field named "constructor" must not find the built-in one.
+    const own = Object.hasOwn(value, field.name) ? value[field.name] : undefined;
+    return field.list ? validateList(own, field, path, context) : validateOne(own, field, path, context);
   });
 }
 

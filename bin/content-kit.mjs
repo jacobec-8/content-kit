@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // content-kit <command> [site folder]
-//   check    check every content file, including that uploaded pictures and videos exist
+//   check    check every content file and folder entry, including that uploaded pictures and videos exist
 //   editor   write the editor (page, editor files, form) into the site's public/admin folder
 //   prepare  check, then editor: run this before a site's build and dev server
 //   policy   print the Content-Security-Policy for the site's /admin page
@@ -14,7 +14,9 @@ const root = resolve(folder);
 const COMMANDS = {
   async check(site) {
     const content = checkSite(site, root);
-    process.stdout.write(`Content OK: ${Object.keys(content).length} files checked\n`);
+    const entries = site.folders.reduce((count, folder) => count + content[folder.name].length, 0);
+    const counted = `${site.files.length} files${site.folders.length ? ` and ${entries} ${entries === 1 ? 'entry' : 'entries'}` : ''}`;
+    process.stdout.write(`Content OK: ${counted} checked\n`);
   },
   async editor(site) {
     process.stdout.write(`Editor written to ${await installEditor(site, root)}\n`);

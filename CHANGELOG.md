@@ -1,5 +1,17 @@
 # Changes
 
+## 0.6.0
+
+- `defineSite({ folders })`: content the owner can add to, such as blog posts or reviews. Each entry
+  is one JSON file in the folder, named after its title when it is created. The editor gets a
+  section per folder to add, edit and delete entries, with an opening sort order, the fields shown
+  on each row, and ready-made filters. `checkSite` returns a folder's entries as a list, each with
+  `slug`, the name of its file.
+- `date` fields: a calendar day, chosen in the owner's own time zone and stored as `2026-01-31`.
+- `content-kit/markdown`: `markdown(text)` turns a `richText` field into safe HTML for sites that
+  are not built with React.
+- The form writer handles a list that mixes plain values and groups.
+
 ## 0.5.0
 
 - `defineSite({ brand })`: the editor in the site's look. `logo` (sign-in page, the editor's corner,

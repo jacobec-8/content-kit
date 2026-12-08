@@ -111,3 +111,8 @@ test('parseContent returns a frozen copy of valid content, and names the file an
     (e) => e instanceof ContentError && /content\/x\.json has 2 problems:\n  - hero\.title: is empty\n  - tags: needs at least 1 item$/.test(e.message),
   );
 });
+
+test('a field named like a built-in object property is missing when the content leaves it out', async () => {
+  const { validateContent: check, text: field } = await import('../src/index.mjs');
+  assert.deepEqual(check({}, [field('constructor', 'C'), field('toString', 'T', { optional: true })], { media: { output: '/uploads' } }), ['constructor: is missing']);
+});

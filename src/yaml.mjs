@@ -1,10 +1,14 @@
-// A minimal YAML writer for the editor's form (config.yml): maps, lists of maps, and lists of plain values. Strings are
-// always written as JSON strings, which YAML reads as double-quoted text, so no value needs escaping
+// A minimal YAML writer for the editor's form (config.yml): maps, lists of maps, and lists of plain
+// values (a list may mix the two). Strings are always written as JSON strings, which YAML reads as double-quoted text, so no value needs escaping
 // rules of its own.
 
 const isPlain = (value) => value === null || typeof value !== 'object';
 const isPlainList = (value) => Array.isArray(value) && value.every(isPlain);
-const plain = (value) => (typeof value === 'string' ? JSON.stringify(value) : String(value));
+function plain(value) {
+  if (value === undefined || Number.isNaN(value)) throw new Error(`toYaml: cannot write ${value}`);
+  return typeof value === 'string' ? JSON.stringify(value) : String(value);
+}
+const isWritableMap = (value) => value !== null && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length > 0;
 
 /** @returns {string[]} */
 function mapLines(map, indent) {
@@ -20,6 +24,8 @@ function mapLines(map, indent) {
 function listLines(list, indent) {
   const pad = ' '.repeat(indent);
   return list.flatMap((item) => {
+    if (isPlain(item)) return [`${pad}- ${plain(item)}`];
+    if (!isWritableMap(item)) throw new Error('toYaml: a list item must be a plain value or a map with at least one key');
     const [first, ...rest] = mapLines(item, indent + 2);
     return [`${pad}- ${first.trimStart()}`, ...rest];
   });

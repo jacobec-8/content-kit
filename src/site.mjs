@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { defineBrand } from './brand.mjs';
 import { fileProblemIn } from './files.mjs';
+import { defineFolders, loadFolder } from './folders.mjs';
 import { ContentError, loadContent } from './load.mjs';
 
 export const CONFIG_FILE = 'content.config.mjs';
@@ -19,12 +20,14 @@ const DEFAULT_GROUP = 'pages';
  *   publicDir?: string,
  *   groups?: Record<string, string>,
  *   files: ReadonlyArray<ContentFile>,
+ *   folders?: ReadonlyArray<import('./folders.mjs').ContentFolder>,
  * }} SiteConfig
  *   `name` is the site's name: the editor is called "<name> website editor". `brand` is the editor's
  *   look: the site's logo and colours and an optional bar across the top (see brand.mjs).
  *   `editor.repo` is the GitHub repository ("owner/name") the editor saves to and `editor.loginUrl` this
  *   site's space in the login service. `media.input` is the uploads folder in the repository and
- *   `media.output` the address it is served at. `groups` are the editor's sidebar sections.
+ *   `media.output` the address it is served at. `groups` are the editor's sidebar sections. `files` are
+ *   the fixed screens; `folders` are content the owner can add entries to, such as posts (folders.mjs).
  */
 
 /**
@@ -52,9 +55,9 @@ export function defineSite(config) {
   const names = site.files.map((file) => file.name);
   const repeated = names.find((name, i) => names.indexOf(name) !== i);
   if (repeated) throw new Error(`content config: two content files are named "${repeated}"`);
-  const unknown = site.files.find((file) => !(file.group in site.groups));
+  const unknown = site.files.find((file) => !Object.hasOwn(site.groups, file.group));
   if (unknown) throw new Error(`content config: "${unknown.name}" is in group "${unknown.group}", which is not listed in groups`);
-  return Object.freeze(site);
+  return Object.freeze({ ...site, folders: defineFolders(config.folders, site) });
 }
 
 /**
@@ -75,19 +78,22 @@ export async function loadSite(root) {
 }
 
 /**
- * Checks every content file of a site, including that each uploaded picture and video exists.
+ * Checks every content file of a site, and every entry in its folders, including that each uploaded
+ * picture and video exists.
  * @param {ReturnType<typeof defineSite>} site
  * @param {string} root the site's folder
- * @returns {Record<string, Readonly<Record<string, any>>>} the checked content, by file name
+ * @returns {Record<string, any>} the checked content: a file's values under its name, and a folder's
+ *   entries (a list) under the folder's name
  * @throws {ContentError} listing the problems in every file, so they can all be fixed in one go
  */
 export function checkSite(site, root) {
   const context = { media: site.media, fileProblem: fileProblemIn(join(root, site.publicDir)) };
   const problems = [];
   const content = {};
-  for (const file of site.files) {
+  const sources = [...site.files.map((file) => [file.name, () => loadContent(root, file, context)]), ...site.folders.map((folder) => [folder.name, () => loadFolder(root, folder, context)])];
+  for (const [name, load] of sources) {
     try {
-      content[file.name] = loadContent(root, file, context);
+      content[name] = load();
     } catch (error) {
       if (!(error instanceof ContentError)) throw error;
       problems.push(error.message);
